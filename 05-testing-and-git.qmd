@@ -798,6 +798,249 @@ write. Node output tests catch integration bugs that only appear when R and
 Python code runs inside a Nix sandbox. Pipeline structure tests catch
 architectural regressions when the pipeline definition is refactored.
 
+## Hands-On Exercises
+
+In these exercises, you will work in **pairs or groups of three** to practice
+collaborative unit testing, Git workflows, Pull Requests (PRs), and AI-assisted
+code review. You will **not** use T pipelines here; instead, you will work
+directly with standalone Python (`pytest`) or R (`{testthat}`) code in a shared
+GitHub repository.
+
+### Exercise 1: Pair/Trio Function & Test Workflow via Pull Requests
+
+**Goal:** Practice separating implementation from verification across team
+members—one person writes and pushes a pure function, while teammates
+independently establish a test oracle, generate unit tests with an LLM, and
+open Pull Requests to catch bugs and edge cases.
+
+#### Team Roles
+
+*   **Pairs (2 people):**
+    *   **Developer A (Author):** Sets up the repository and implements the
+        function.
+    *   **Developer B (Tester & Reviewer):** Independently builds the test
+        oracle, writes the unit tests on a branch, and opens a PR.
+*   **Trios (3 people):**
+    *   **Developer A (Author):** Sets up the repository and implements the
+        function.
+    *   **Developer B (Unit Tester):** Writes golden-dataset, bad-input, and
+        edge-case unit tests on a branch and opens a PR.
+    *   **Developer C (Invariant Tester & Reviewer):** Writes property-based /
+        invariant tests on a separate branch, opens a second PR, and co-reviews
+        Developer B's PR.
+
+#### Step 1: Repository & Environment Setup
+
+1.  **Choose one language for your team:** Python (`pytest`, `pandas`, `numpy`)
+    or R (`{testthat}`, `{dplyr}`).
+2.  **Initialize the Nix environment:** Never run `pip install` or
+    `install.packages()`. Open a reproducible shell with your language's
+    testing tools (or ask your LLM to draft a minimal `flake.nix` for your
+    repository):
+
+    ```bash
+    # For Python teams:
+    nix shell nixpkgs#git nixpkgs#python313 nixpkgs#python313Packages.pytest nixpkgs#python313Packages.pandas nixpkgs#python313Packages.numpy
+
+    # For R teams:
+    nix shell nixpkgs#git nixpkgs#R nixpkgs#rPackages.testthat nixpkgs#rPackages.dplyr
+    ```
+
+3.  **Create the shared repository (Developer A):**
+    *   Create a new repository on GitHub (e.g., `collab-data-utils`).
+    *   Initialize the project skeleton locally:
+        *   **Python:** `src/cleaning.py`, `tests/test_cleaning.py`, and
+            `pytest.ini` (setting `testpaths = tests` and `pythonpath = .`).
+        *   **R:** `R/cleaning.R` and `tests/testthat/test-cleaning.R`.
+    *   Add a `.gitignore` (ignoring `__pycache__/`, `.pytest_cache/`,
+        `.Rhistory`, `.RData`) and a short `README.md`, commit them to `main`,
+        and push to GitHub.
+    *   In the GitHub repository settings, add **Developer B** (and **Developer
+        C**) as collaborators.
+4.  **Clone and configure Git (Everyone):**
+    *   Collaborators clone the repository locally.
+    *   Everyone configures rebase-on-pull to keep the commit history linear:
+
+        ```bash
+        git config pull.rebase true
+        ```
+
+#### Step 2: Implement the Function, Commit, and Push (Developer A)
+
+Using your AI coding assistant, implement **only** the data-cleaning function
+(do *not* write any tests yet!).
+
+**Specification for `clean_survey_scores(df)`:**
+
+*   Takes a DataFrame (`pandas.DataFrame` in Python or `data.frame` in R) with
+    columns `respondent_id`, `group`, and `score`.
+*   Must be a **pure function**: it must never mutate the caller's `df` in
+    place or rely on global variables.
+*   Drops rows where `respondent_id` is missing (`NA` / `NaN` / `None`).
+*   Normalizes `group` by stripping leading/trailing whitespace and converting
+    to lowercase (e.g., `"  Group_A "` becomes `"group_a"`).
+*   Treats sentinel negative values (`score < 0`, such as `-999`) as missing
+    (`NA` / `np.nan`).
+*   Adds a `score_z` column containing the Z-score of the valid `score` values:
+    $(x - \bar{x}) / s$, where $\bar{x}$ and $s$ are the sample mean and sample
+    standard deviation ($n - 1$ denominator, i.e., `ddof=1` in NumPy/pandas or
+    `sd()` in R) computed over non-missing scores. If all valid scores are
+    identical ($s = 0$), set `score_z` to `0.0` for non-missing scores; if fewer
+    than two valid scores exist and $s$ is undefined, handle missing values
+    consistently and document the behavior.
+*   Fails loudly with an informative error if required columns are missing.
+
+**Your workflow:**
+
+1.  Prompt your LLM assistant to draft `clean_survey_scores` in
+    `src/cleaning.py` (or `R/cleaning.R`).
+2.  Review the generated code line by line: verify it avoids in-place mutation
+    (`inplace=True`), silent `except Exception:` blocks, ambiguous DataFrame
+    truthiness checks (`if df:`), and population-vs-sample standard deviation
+    mismatches.
+3.  Stage your changes, commit with a clear message, and push to `main`:
+
+    ```bash
+    git add src/cleaning.py   # or R/cleaning.R
+    git commit -m "feat: add clean_survey_scores function"
+    git push origin main
+    ```
+
+#### Step 3: Build an Independent Oracle & Open a Test PR (Developers B & C)
+
+Now it is **Developer B**'s (and **Developer C**'s) turn. **Do not** ask your
+LLM to read `clean_survey_scores` and invent expected outputs from it—that
+falls straight into the **test oracle problem**.
+
+1.  **Sync with `main` and create a short-lived branch:**
+
+    ```bash
+    git pull
+    git checkout -b test/survey-scores
+    ```
+
+2.  **Compute a golden dataset by hand (before prompting the LLM):**
+    On paper or in a scratch note, construct a 4-row input table (for instance,
+    scores `[10, 20, 30, -999]`, messy group names like `"  Alpha "`, and one
+    row with a missing `respondent_id`) and calculate the exact expected cleaned
+    table and `score_z` values yourself.
+3.  **Prompt your LLM to draft unit tests using your oracle:**
+    Give the LLM the function file and your hand-computed golden dataset. Ask it
+    to write tests covering:
+    *   **The Happy Path:** Comparing the function's output on your golden
+        dataset using tolerance-based float comparisons
+        (`np.testing.assert_allclose` / `pytest.approx` in Python, or
+        `expect_equal()` in R)—never raw `==` on floats.
+    *   **Bad Inputs:** Missing required columns or wrong input types raise an
+        error (`pytest.raises` / `expect_error()`).
+    *   **Edge Cases:** All valid scores identical ($s = 0$), all scores missing
+        or sentinel negative, an empty DataFrame (0 rows), and verifying that the
+        original input DataFrame is **not mutated** after calling the function.
+4.  **Trio extension (Developer C):**
+    On a separate branch (`git checkout -b test/survey-invariants` from `main`),
+    use an LLM to write **property-based / invariant tests** that do not depend
+    on hardcoded rows:
+    *   *Conservation / row count:* Output rows are always $\le$ input rows.
+    *   *Statistical invariant:* For inputs with at least two distinct valid
+        scores, the non-missing `score_z` values have sample mean $\approx 0$ and
+        sample standard deviation $\approx 1$.
+    *   *Idempotence:* Calling the function twice on already-valid data does not
+        drop rows or alter `group` strings further.
+5.  **Review with `git add -p`, run tests, push, and open a PR:**
+    *   Inspect the LLM-generated test file with `git diff` and stage only the
+        hunks you verified:
+
+        ```bash
+        git add -p tests/
+        ```
+
+    *   Run the test suite locally (`pytest` for Python, or
+        `Rscript -e "testthat::test_dir('tests/testthat')"` for R).
+    *   If your tests uncover a bug or unhandled edge case in Developer A's
+        implementation, **keep the accurate failing test**—never weaken the
+        oracle to make a test pass!
+    *   Commit, push your branch, and open a **Pull Request** on GitHub
+        targeting `main`:
+
+        ```bash
+        git commit -m "test: add golden and edge-case tests for clean_survey_scores"
+        git push -u origin test/survey-scores
+        ```
+
+#### Step 4: Code Review, Fixing Bugs, and Merging
+
+1.  **Review the PR on GitHub:** Developer A (and Developer C, if in a trio)
+    reviews Developer B's PR. Verify every `expected_output` against the golden
+    oracle and confirm the tests actually assert meaningful behavior.
+2.  **Fix any discovered bugs:** If Developer B's tests failed because of a real
+    bug in `clean_survey_scores` (for example, crashing on an empty DataFrame or
+    using `ddof=0` instead of `ddof=1`), Developer A opens a small fix branch
+    (`fix/survey-edge-cases`), fixes the function with LLM assistance, merges it
+    into `main`, and Developer B rebases their PR branch onto `main` so all PR
+    checks pass.
+3.  **Merge the PR(s):** Once tests pass and the reviewer approves, merge the
+    PR into `main` (prefer *Squash and merge* or *Rebase and merge* to keep the
+    history linear).
+4.  **Sync locally:** Everyone switches back to `main` and runs `git pull` to
+    verify the full test suite passes on `main`.
+
+---
+
+### Exercise 2: Rotating Roles — Interactive Staging and Rebase Hygiene
+
+**Goal:** Rotate roles so every team member practices both authoring and
+testing/reviewing, while using `git add -p` to tame noisy AI refactors and
+`git rebase` to integrate concurrent changes cleanly.
+
+1.  **Rotate roles:** Whoever wrote tests in Exercise 1 becomes the **Author**;
+    the previous Author becomes the **Tester/Reviewer**.
+2.  **Author a new feature alongside a noisy LLM refactor:**
+    *   Create a short-lived branch (`git checkout -b feat/outlier-flag`).
+    *   Prompt your LLM assistant to add a new pure function
+        `flag_outliers(df, z_col = "score_z", threshold = 2.5)` (returning a
+        new DataFrame with a boolean `is_outlier` column, keeping `NA`s as
+        `NA`/`False` consistently and failing loudly if `z_col` is missing)
+        *and* ask it to "clean up and modernize" `clean_survey_scores`.
+    *   LLMs often bundle unrequested changes alongside requested features
+        (renaming parameters, adding unused imports, or subtly altering
+        semantics). Run `git diff`, then use interactive staging (`git add -p`)
+        to:
+        *   Accept (`y`) or split (`s`) only the verified `flag_outliers` hunks.
+        *   Reject (`n`) unrequested refactors that alter existing behavior.
+        *   Discard the rejected edits in your working tree with
+            `git checkout -- .` and re-run `pytest` (or `{testthat}`) to
+            confirm all existing tests still pass.
+    *   Commit, push your branch, and open a PR on GitHub.
+3.  **Simulate concurrent Trunk-Based Development:**
+    *   While the `feat/outlier-flag` PR is open, the **Tester** integrates a
+        small change on `main` (via a quick PR or agreed commit)—for instance,
+        documenting `clean_survey_scores` in `README.md` and adding one extra
+        edge-case test to `tests/`.
+    *   The **Author** brings `feat/outlier-flag` up to date by rebasing onto
+        `main` instead of creating a merge commit:
+
+        ```bash
+        git fetch origin
+        git rebase origin/main
+        ```
+
+    *   If a conflict occurs, resolve it carefully, stage the resolved file with
+        `git add`, finish with `git rebase --continue`, re-run the full test
+        suite, and push safely with `--force-with-lease`:
+
+        ```bash
+        git push --force-with-lease
+        ```
+
+4.  **Test the new feature and merge:**
+    *   The **Tester** checks out the PR branch (or opens a companion test PR),
+        writes LLM-assisted unit tests for `flag_outliers`—covering values
+        beyond $\pm 2.5$, exact boundary values at `2.5`, missing `score_z`
+        values, a missing `z_col` column, and input immutability—verifies them
+        locally, and pushes.
+    *   The team reviews the final diff, merges the PR into `main`, and runs
+        `git pull` + the test suite one last time on `main`.
+
 ## Summary
 
 In this chapter, we covered the safety protocols of professional data science
