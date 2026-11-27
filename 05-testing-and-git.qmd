@@ -800,85 +800,90 @@ architectural regressions when the pipeline definition is refactored.
 
 ## Hands-On Exercises
 
-In these exercises, you will work in **pairs or groups of three** to practice
-collaborative unit testing, Git workflows, Pull Requests (PRs), and AI-assisted
-code review. You will **not** use T pipelines here; instead, you will work
-directly with standalone Python (`pytest`) or R (`{testthat}`) code in a shared
-GitHub repository.
+In these exercises, you will work in **pairs or groups of three** starting from
+a T pipeline project to practice collaborative Git workflows, unit testing
+(`pytest` or `{testthat}`), T pipeline testing (`t test`), Pull Requests (PRs),
+and AI-assisted code review.
 
-### Exercise 1: Pair/Trio Function & Test Workflow via Pull Requests
+### Exercise 1: Pair/Trio Pipeline, Function & Test Workflow via Pull Requests
 
-**Goal:** Practice separating implementation from verification across team
-members—one person writes and pushes a pure function, while teammates
-independently establish a test oracle, generate unit tests with an LLM, and
-open Pull Requests to catch bugs and edge cases.
+**Goal:** Start from a shared T project and split responsibilities across team
+members—one person sets up the repository and pipeline skeleton, another
+implements and pushes the decoupled pure function, and another independently
+builds a test oracle, writes unit and pipeline tests with LLM assistance, and
+opens a Pull Request.
 
 #### Team Roles
 
-*   **Pairs (2 people):**
-    *   **Developer A (Author):** Sets up the repository and implements the
-        function.
-    *   **Developer B (Tester & Reviewer):** Independently builds the test
-        oracle, writes the unit tests on a branch, and opens a PR.
 *   **Trios (3 people):**
-    *   **Developer A (Author):** Sets up the repository and implements the
-        function.
-    *   **Developer B (Unit Tester):** Writes golden-dataset, bad-input, and
-        edge-case unit tests on a branch and opens a PR.
-    *   **Developer C (Invariant Tester & Reviewer):** Writes property-based /
-        invariant tests on a separate branch, opens a second PR, and co-reviews
-        Developer B's PR.
+    *   **Developer A (Repo & Pipeline Setup):** Scaffolds the T project,
+        creates the dataset, pushes the GitHub repository with an initial
+        `src/pipeline.t` skeleton, and coordinates reviews.
+    *   **Developer B (Function Author):** Implements the pure Python or R helper
+        function (`src/cleaning.py` or `src/cleaning.R`) and wires it into
+        `src/pipeline.t`, commits, and pushes (without writing tests).
+    *   **Developer C (Tester & PR Reviewer):** Independently builds a golden
+        test oracle, writes unit tests (`pytest` / `{testthat}`) and T pipeline
+        tests (`tests/test-pipeline.t`) on a branch, and opens a PR.
+*   **Pairs (2 people):**
+    *   **Developer A (Setup & Author):** Performs both the repo/pipeline setup
+        and the pure function implementation, then commits and pushes to `main`.
+    *   **Developer B (Tester & Reviewer):** Takes the **Developer C** role—pulls
+        `main`, builds the oracle, writes the unit and pipeline tests on a
+        branch, and opens a PR.
 
-#### Step 1: Repository & Environment Setup
+#### Step 1: Repository & T Pipeline Setup (Developer A)
 
-1.  **Choose one language for your team:** Python (`pytest`, `pandas`, `numpy`)
-    or R (`{testthat}`, `{dplyr}`).
-2.  **Initialize the Nix environment:** Never run `pip install` or
-    `install.packages()`. Open a reproducible shell with your language's
-    testing tools (or ask your LLM to draft a minimal `flake.nix` for your
-    repository):
+1.  **Choose one node language for your helper logic:** Python (`pandas`,
+    `numpy`, `pytest`) or R (`{dplyr}`, `{testthat}`).
+2.  **Scaffold the T project:**
 
     ```bash
-    # For Python teams:
-    nix shell nixpkgs#git nixpkgs#python313 nixpkgs#python313Packages.pytest nixpkgs#python313Packages.pandas nixpkgs#python313Packages.numpy
-
-    # For R teams:
-    nix shell nixpkgs#git nixpkgs#R nixpkgs#rPackages.testthat nixpkgs#rPackages.dplyr
+    nix shell --accept-flake-config github:b-rodrigues/tlang -c t init --project collab_pipeline
+    cd collab_pipeline
     ```
 
-3.  **Create the shared repository (Developer A):**
-    *   Create a new repository on GitHub (e.g., `collab-data-utils`).
-    *   Initialize the project skeleton locally:
-        *   **Python:** `src/cleaning.py`, `tests/test_cleaning.py`, and
-            `pytest.ini` (setting `testpaths = tests` and `pythonpath = .`).
-        *   **R:** `R/cleaning.R` and `tests/testthat/test-cleaning.R`.
-    *   Add a `.gitignore` (ignoring `__pycache__/`, `.pytest_cache/`,
-        `.Rhistory`, `.RData`) and a short `README.md`, commit them to `main`,
-        and push to GitHub.
-    *   In the GitHub repository settings, add **Developer B** (and **Developer
-        C**) as collaborators.
-4.  **Clone and configure Git (Everyone):**
-    *   Collaborators clone the repository locally.
-    *   Everyone configures rebase-on-pull to keep the commit history linear:
+    Declare the required packages in `tproject.toml` (for Python: `pandas`,
+    `pyarrow`, `numpy`, `pytest`; for R: `arrow`, `dplyr`, `testthat`), run
+    `t update` inside `nix develop` if needed, and verify you never invoke
+    `pip install` or `install.packages()`.
+3.  **Create the toy dataset and pipeline skeleton:**
+    *   Create `data/survey.csv` with columns `respondent_id`, `group`, and
+        `score` (include at least one missing `respondent_id`, inconsistent
+        whitespace/casing in `group` such as `"  Alpha "`, and a sentinel
+        negative score like `-999`).
+    *   Create `src/pipeline.t` with an ingestion node `raw_survey = node(command = read_csv("data/survey.csv"), serializer = ^ipc)` and a placeholder comment or downstream node slot for the cleaning step.
+    *   If using Python, add `pytest.ini` (`testpaths = tests` and
+        `pythonpath = .`) so `pytest` can import from `src/`.
+4.  **Initialize Git, push to GitHub, and invite teammates:**
+    *   Initialize the repo, commit the scaffold (`tproject.toml`, `flake.nix`,
+        `data/survey.csv`, `src/pipeline.t`, `README.md`, `.gitignore`), and
+        push to a new GitHub repository.
+    *   Add your teammate(s) as collaborators on GitHub.
+    *   Everyone clones the repo, enters `nix develop`, and configures linear
+        pulls:
 
         ```bash
         git config pull.rebase true
         ```
 
-#### Step 2: Implement the Function, Commit, and Push (Developer A)
+#### Step 2: Implement the Pure Function & Wire the Pipeline (Developer B, or A in Pairs)
 
-Using your AI coding assistant, implement **only** the data-cleaning function
-(do *not* write any tests yet!).
+Pull the latest `main` (`git pull`). Using your AI coding assistant, implement
+**only** the decoupled cleaning function and wire it into `src/pipeline.t` (do
+*not* write any tests yet!).
 
 **Specification for `clean_survey_scores(df)`:**
 
+*   Saved in `src/cleaning.py` (Python) or `src/cleaning.R` (R) so it can be
+    both imported by unit tests and loaded by T via `functions = [...]`.
 *   Takes a DataFrame (`pandas.DataFrame` in Python or `data.frame` in R) with
     columns `respondent_id`, `group`, and `score`.
 *   Must be a **pure function**: it must never mutate the caller's `df` in
     place or rely on global variables.
 *   Drops rows where `respondent_id` is missing (`NA` / `NaN` / `None`).
 *   Normalizes `group` by stripping leading/trailing whitespace and converting
-    to lowercase (e.g., `"  Group_A "` becomes `"group_a"`).
+    to lowercase (e.g., `"  Alpha "` becomes `"alpha"`).
 *   Treats sentinel negative values (`score < 0`, such as `-999`) as missing
     (`NA` / `np.nan`).
 *   Adds a `score_z` column containing the Z-score of the valid `score` values:
@@ -893,30 +898,34 @@ Using your AI coding assistant, implement **only** the data-cleaning function
 **Your workflow:**
 
 1.  Prompt your LLM assistant to draft `clean_survey_scores` in
-    `src/cleaning.py` (or `R/cleaning.R`).
+    `src/cleaning.py` (or `src/cleaning.R`) and connect a `cleaned_survey` node
+    in `src/pipeline.t` using `pyn()` or `rn()` with `functions = ["src/cleaning.py"]`
+    (or `["src/cleaning.R"]`), `deserializer = ^ipc`, and `serializer = ^ipc`.
 2.  Review the generated code line by line: verify it avoids in-place mutation
     (`inplace=True`), silent `except Exception:` blocks, ambiguous DataFrame
     truthiness checks (`if df:`), and population-vs-sample standard deviation
     mismatches.
-3.  Stage your changes, commit with a clear message, and push to `main`:
+3.  Run `t run src/pipeline.t` inside `nix develop` to verify the pipeline
+    builds, then stage, commit, and push to `main` (or via a short-lived PR
+    reviewed by Developer A):
 
     ```bash
-    git add src/cleaning.py   # or R/cleaning.R
-    git commit -m "feat: add clean_survey_scores function"
+    git add -p src/
+    git commit -m "feat: add clean_survey_scores helper and pipeline node"
     git push origin main
     ```
 
-#### Step 3: Build an Independent Oracle & Open a Test PR (Developers B & C)
+#### Step 3: Build an Independent Oracle & Open a Test PR (Developer C, or B in Pairs)
 
-Now it is **Developer B**'s (and **Developer C**'s) turn. **Do not** ask your
-LLM to read `clean_survey_scores` and invent expected outputs from it—that
-falls straight into the **test oracle problem**.
+Now the Tester pulls `main` and creates a short-lived branch—**without** asking
+the LLM to invent expected outputs by reading `clean_survey_scores` (avoid the
+**test oracle problem**!).
 
-1.  **Sync with `main` and create a short-lived branch:**
+1.  **Sync with `main` and create a test branch:**
 
     ```bash
     git pull
-    git checkout -b test/survey-scores
+    git checkout -b test/survey-tests
     ```
 
 2.  **Compute a golden dataset by hand (before prompting the LLM):**
@@ -924,122 +933,127 @@ falls straight into the **test oracle problem**.
     scores `[10, 20, 30, -999]`, messy group names like `"  Alpha "`, and one
     row with a missing `respondent_id`) and calculate the exact expected cleaned
     table and `score_z` values yourself.
-3.  **Prompt your LLM to draft unit tests using your oracle:**
-    Give the LLM the function file and your hand-computed golden dataset. Ask it
-    to write tests covering:
-    *   **The Happy Path:** Comparing the function's output on your golden
-        dataset using tolerance-based float comparisons
-        (`np.testing.assert_allclose` / `pytest.approx` in Python, or
-        `expect_equal()` in R)—never raw `==` on floats.
-    *   **Bad Inputs:** Missing required columns or wrong input types raise an
-        error (`pytest.raises` / `expect_error()`).
-    *   **Edge Cases:** All valid scores identical ($s = 0$), all scores missing
-        or sentinel negative, an empty DataFrame (0 rows), and verifying that the
-        original input DataFrame is **not mutated** after calling the function.
-4.  **Trio extension (Developer C):**
-    On a separate branch (`git checkout -b test/survey-invariants` from `main`),
-    use an LLM to write **property-based / invariant tests** that do not depend
-    on hardcoded rows:
-    *   *Conservation / row count:* Output rows are always $\le$ input rows.
-    *   *Statistical invariant:* For inputs with at least two distinct valid
-        scores, the non-missing `score_z` values have sample mean $\approx 0$ and
-        sample standard deviation $\approx 1$.
-    *   *Idempotence:* Calling the function twice on already-valid data does not
-        drop rows or alter `group` strings further.
-5.  **Review with `git add -p`, run tests, push, and open a PR:**
-    *   Inspect the LLM-generated test file with `git diff` and stage only the
-        hunks you verified:
+3.  **Prompt your LLM to draft two layers of tests:**
+    Give the LLM your hand-computed golden dataset and the project structure,
+    and ask it to draft:
+    *   **Function unit tests** in `tests/test_cleaning.py` (`pytest`) or
+        `tests/testthat/test-cleaning.R` (`{testthat}`) covering:
+        *   *Happy path:* Verified against your hand-computed golden dataset
+            using tolerance-based float comparisons
+            (`np.testing.assert_allclose` / `pytest.approx` in Python, or
+            `expect_equal()` in R)—never raw `==` on floats.
+        *   *Bad inputs:* Missing required columns or wrong input types raise an
+            error (`pytest.raises` / `expect_error()`).
+        *   *Edge cases:* All valid scores identical ($s = 0$), all scores
+            missing or sentinel negative, an empty DataFrame (0 rows), and
+            verifying the original input DataFrame is **not mutated** in place.
+        *   *Invariants:* Output row count is always $\le$ input row count, and
+            when at least two distinct valid scores exist, non-missing `score_z`
+            values have sample mean $\approx 0$ and sample standard deviation
+            $\approx 1$.
+    *   **Pipeline tests** in `tests/test-pipeline.t` using Testcraft:
+        *   Structural expectations (`expect_pipeline`, `expect_nodes`,
+            `expect_dependency(p, "raw_survey", "cleaned_survey")`,
+            `expect_serializer`).
+        *   Node output expectations (`expect_no_na` on `respondent_id`,
+            expected row count after filtering missing IDs).
+4.  **Review with `git add -p`, run both test layers, push, and open a PR:**
+    *   Inspect the LLM-generated tests with `git diff` and stage only verified
+        hunks:
 
         ```bash
         git add -p tests/
         ```
 
-    *   Run the test suite locally (`pytest` for Python, or
-        `Rscript -e "testthat::test_dir('tests/testthat')"` for R).
-    *   If your tests uncover a bug or unhandled edge case in Developer A's
-        implementation, **keep the accurate failing test**—never weaken the
-        oracle to make a test pass!
+    *   Run both the function tests (`pytest` or
+        `Rscript -e "testthat::test_dir('tests/testthat')"`) and the T pipeline
+        tests (`t test --json`).
+    *   If your tests uncover a bug or unhandled edge case in the implementation,
+        **keep the accurate failing test**—never weaken the oracle to make a
+        test pass!
     *   Commit, push your branch, and open a **Pull Request** on GitHub
         targeting `main`:
 
         ```bash
-        git commit -m "test: add golden and edge-case tests for clean_survey_scores"
-        git push -u origin test/survey-scores
+        git commit -m "test: add golden unit tests and pipeline structure tests"
+        git push -u origin test/survey-tests
         ```
 
-#### Step 4: Code Review, Fixing Bugs, and Merging
+#### Step 4: Code Review, Bug Fixes, and Merging
 
-1.  **Review the PR on GitHub:** Developer A (and Developer C, if in a trio)
-    reviews Developer B's PR. Verify every `expected_output` against the golden
-    oracle and confirm the tests actually assert meaningful behavior.
-2.  **Fix any discovered bugs:** If Developer B's tests failed because of a real
-    bug in `clean_survey_scores` (for example, crashing on an empty DataFrame or
-    using `ddof=0` instead of `ddof=1`), Developer A opens a small fix branch
-    (`fix/survey-edge-cases`), fixes the function with LLM assistance, merges it
-    into `main`, and Developer B rebases their PR branch onto `main` so all PR
-    checks pass.
-3.  **Merge the PR(s):** Once tests pass and the reviewer approves, merge the
-    PR into `main` (prefer *Squash and merge* or *Rebase and merge* to keep the
-    history linear).
-4.  **Sync locally:** Everyone switches back to `main` and runs `git pull` to
-    verify the full test suite passes on `main`.
+1.  **Review the PR on GitHub:** Developer A and Developer B review the PR,
+    checking every `expected_output` against the golden oracle and verifying
+    meaningful assertions.
+2.  **Fix any discovered bugs:** If the PR uncovered a real bug (e.g., crashing
+    on an empty DataFrame or using `ddof=0` instead of `ddof=1`), the Function
+    Author fixes it on a small fix branch (`fix/survey-edge-cases`), merges it
+    to `main`, and the Tester rebases `test/survey-tests` onto `main` so all
+    tests turn green.
+3.  **Merge and sync:** Once approved and passing, merge the PR into `main`
+    (using *Squash and merge* or *Rebase and merge*), then everyone runs
+    `git checkout main && git pull` and verifies both `pytest`/`{testthat}` and
+    `t test --json` pass locally.
 
 ---
 
 ### Exercise 2: Rotating Roles — Interactive Staging and Rebase Hygiene
 
-**Goal:** Rotate roles so every team member practices both authoring and
-testing/reviewing, while using `git add -p` to tame noisy AI refactors and
-`git rebase` to integrate concurrent changes cleanly.
+**Goal:** Rotate roles on the same T project so every team member practices
+setup/authoring, testing, and reviewing—while using `git add -p` to tame noisy
+AI refactors and `git rebase` to integrate concurrent changes cleanly.
 
-1.  **Rotate roles:** Whoever wrote tests in Exercise 1 becomes the **Author**;
-    the previous Author becomes the **Tester/Reviewer**.
+1.  **Rotate roles:** The previous Tester becomes the **Feature Author**; the
+    previous Author becomes the **Tester/Reviewer** (in trios, rotate all three
+    roles).
 2.  **Author a new feature alongside a noisy LLM refactor:**
     *   Create a short-lived branch (`git checkout -b feat/outlier-flag`).
     *   Prompt your LLM assistant to add a new pure function
-        `flag_outliers(df, z_col = "score_z", threshold = 2.5)` (returning a
-        new DataFrame with a boolean `is_outlier` column, keeping `NA`s as
-        `NA`/`False` consistently and failing loudly if `z_col` is missing)
-        *and* ask it to "clean up and modernize" `clean_survey_scores`.
+        `flag_outliers(df, z_col = "score_z", threshold = 2.5)` in
+        `src/cleaning.py` (or `src/cleaning.R`) returning a new DataFrame with a
+        boolean `is_outlier` column (failing loudly if `z_col` is missing),
+        wire a downstream `flagged_survey` node in `src/pipeline.t`, **and** ask
+        the LLM to "clean up and modernize" `clean_survey_scores`.
     *   LLMs often bundle unrequested changes alongside requested features
-        (renaming parameters, adding unused imports, or subtly altering
-        semantics). Run `git diff`, then use interactive staging (`git add -p`)
+        (renaming columns, breaking pipeline node names, or adding unused
+        imports). Run `git diff`, then use interactive staging (`git add -p`)
         to:
-        *   Accept (`y`) or split (`s`) only the verified `flag_outliers` hunks.
+        *   Accept (`y`) or split (`s`) only the verified `flag_outliers` and
+            `flagged_survey` hunks.
         *   Reject (`n`) unrequested refactors that alter existing behavior.
-        *   Discard the rejected edits in your working tree with
-            `git checkout -- .` and re-run `pytest` (or `{testthat}`) to
-            confirm all existing tests still pass.
+        *   Discard the rejected working-tree edits with `git checkout -- .` and
+            re-run `pytest` (or `{testthat}`) and `t test --json` to confirm
+            existing tests still pass.
     *   Commit, push your branch, and open a PR on GitHub.
 3.  **Simulate concurrent Trunk-Based Development:**
-    *   While the `feat/outlier-flag` PR is open, the **Tester** integrates a
-        small change on `main` (via a quick PR or agreed commit)—for instance,
-        documenting `clean_survey_scores` in `README.md` and adding one extra
-        edge-case test to `tests/`.
-    *   The **Author** brings `feat/outlier-flag` up to date by rebasing onto
-        `main` instead of creating a merge commit:
+    *   While the `feat/outlier-flag` PR is open, another teammate merges a
+        small improvement to `main` (e.g., documenting the pipeline in
+        `README.md` and adding an extra edge-case test in `tests/`).
+    *   The **Feature Author** brings `feat/outlier-flag` up to date by rebasing
+        onto `main` rather than creating a merge commit:
 
         ```bash
         git fetch origin
         git rebase origin/main
         ```
 
-    *   If a conflict occurs, resolve it carefully, stage the resolved file with
-        `git add`, finish with `git rebase --continue`, re-run the full test
-        suite, and push safely with `--force-with-lease`:
+    *   If a conflict occurs, resolve it carefully, stage with `git add`,
+        continue with `git rebase --continue`, re-run all tests (`pytest` /
+        `{testthat}` and `t test --json`), and push safely with
+        `--force-with-lease`:
 
         ```bash
         git push --force-with-lease
         ```
 
-4.  **Test the new feature and merge:**
+4.  **Test the new node/function and merge:**
     *   The **Tester** checks out the PR branch (or opens a companion test PR),
-        writes LLM-assisted unit tests for `flag_outliers`—covering values
-        beyond $\pm 2.5$, exact boundary values at `2.5`, missing `score_z`
-        values, a missing `z_col` column, and input immutability—verifies them
-        locally, and pushes.
+        writes LLM-assisted unit tests for `flag_outliers` (values beyond
+        $\pm 2.5$, boundary values at `2.5`, missing `score_z` values, missing
+        `z_col`, and input immutability) and updates `tests/test-pipeline.t` to
+        assert the new `flagged_survey` dependency, verifies all tests pass, and
+        pushes.
     *   The team reviews the final diff, merges the PR into `main`, and runs
-        `git pull` + the test suite one last time on `main`.
+        `git pull` + both test suites one last time on `main`.
 
 ## Summary
 

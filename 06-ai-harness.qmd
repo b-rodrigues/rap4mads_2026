@@ -524,14 +524,37 @@ def min_max_scale_data(df, columns, feature_range=(0, 1)):
 2. Explain specifically how the `try...except` block could mask a catastrophic pipeline failure.
 3. Rewrite the function so that it is pure, preserves immutability, fails loudly on invalid inputs, and does not mutate the caller's DataFrame.
 
-### Exercise 2: Authoring an `AGENTS.md`
+### Exercise 2: Studying the T Project Template's `AGENTS.md`
 
-In your course repository, create an `AGENTS.md` file in the root directory. 
+When you scaffold a project with `t init`, T automatically generates an `AGENTS.md` file in the project root (you can also view the upstream template at [`agents-project.md`](https://github.com/b-rodrigues/tlang/blob/main/agents/agents-project.md)). Open the `AGENTS.md` from the T project you created in Chapter 3 (or initialize a fresh template project with `t init --project inspect_harness` and read it).
 
-Include:
-1. Clear instructions designating `data/` as read-only.
-2. Negative constraints forbidding `inplace=True` and unhandled exceptions.
-3. The exact CLI command the agent must run to verify changes (`t test --json`).
-4. An instruction forbidding the agent from altering files in `tests/`.
+**Questions:**
 
-Test your setup by prompting an AI assistant to write a new pipeline node in `src/` and instructing it to obey `AGENTS.md`. Verify whether it respects the constraints!
+1. **Locate the Negative Constraints:** Identify at least **five** explicit negative constraints across the template's `AGENTS.md` (rules telling the agent what it must *not* do—spanning package management, node code inside `<{ }>`, the `data/` directory, `prefetch()`, coding style, and generated files). For each constraint, explain what classic AI failure mode or hallucination it prevents.
+2. **Environment & Data Contracts:** How does the template separate human/manifest configuration from generated artifacts? Which file is the "Source of Truth" for dependencies, which file is marked "Do not edit", and how does the template enforce read-only raw inputs?
+3. **Context Injection & Tooling Loops:** Why does the template begin with a mandatory instruction to read `T-LANGUAGE-REFERENCE.md` before performing any task? Which commands in the "Common Commands for Agents" table give an autonomous agent machine-readable feedback when debugging or verifying a pipeline?
+4. **Spot the Gaps & Extend the Harness:** Compare the default `t init` template's `AGENTS.md` against the annotated template in Part 2 of this chapter. Which guardrails from Parts 1–3 are missing or only implicit in the T template (for example: Python/R semantic traps inside external `.py`/`.R` helper files like `inplace=True`, silent `except Exception:` blocks, or float `==` comparisons; forbidding the agent from weakening assertions in `tests/`; or requiring `t test --json` with zero failures as an exit criterion)? Write a short **Project-Specific Guardrails** section to append to the template's `AGENTS.md`.
+
+### Exercise 3: End-to-End Lab — Combining Git, Testing Oracles, and `AGENTS.md`
+
+In this capstone exercise (which you can do solo or in pairs), you will combine **Git branch hygiene**, **independent test oracles**, and a **hardened `AGENTS.md` harness** to run a closed-loop AI agent safely.
+
+1. **Scaffold and baseline in Git:**
+   * Initialize a new T project (`t init --project harness_lab`), enter `nix develop`, initialize Git (`git init`), configure `git config pull.rebase true`, and make an initial commit on `main`.
+   * Create a small CSV dataset in `data/sales.csv` (for example, columns `order_id`, `region`, and `amount`, including at least one invalid negative amount and messy whitespace in `region`), then commit it to `main`.
+   * Append your **Project-Specific Guardrails** from Exercise 2 to `AGENTS.md`—explicitly forbidding changes to `data/` and `tests/`, prohibiting `inplace=True`, silent `except Exception:` blocks, and raw float `==`, and requiring `t test --json` to pass with zero failures. Commit `AGENTS.md` to `main`.
+2. **Commit the test oracles *first* (Test-Driven Harness):**
+   * Create a short-lived branch (`git checkout -b test/sales-oracles`).
+   * Compute expected cleaned outputs for `data/sales.csv` **by hand** (do not let the AI invent the expected numbers).
+   * Add:
+     * Unit tests (`tests/test_metrics.py` with `pytest` or `tests/testthat/test-metrics.R` with `{testthat}`) checking your golden snapshot, edge cases (empty table, all invalid amounts, input immutability), and error handling on missing columns.
+     * A T structural and output test (`tests/test-sales-pipeline.t`) using `expect_pipeline`, `expect_nodes`, `expect_dependency`, `expect_nrow`, and `expect_no_na`.
+   * Verify that the tests currently **fail** (since the implementation does not exist yet), commit them, and merge `test/sales-oracles` back into `main`.
+3. **Run the closed-loop agent on a feature branch:**
+   * Create a feature branch (`git checkout -b feat/sales-pipeline`).
+   * Prompt an AI coding assistant: *"Read `AGENTS.md` and `T-LANGUAGE-REFERENCE.md`. Implement the pure helper function in `src/` and the pipeline in `src/pipeline.t` so that both the unit tests and `t test --json` pass. Do not modify `data/` or `tests/`."*
+   * Let the agent run `t test --json` (and `pytest` / `{testthat}`), inspect failures, and iterate until all checks pass.
+4. **Audit the diff and land via PR/Git:**
+   * Verify oracle integrity first: run `git diff main -- data/ tests/` and confirm the output is completely empty.
+   * Review the implementation line by line using `git add -p src/`, checking for the six semantic traps from Part 1, and discard any unwanted edits with `git checkout -- .`.
+   * Commit the reviewed code, push your branch to GitHub, open a Pull Request (have a partner review it if working in pairs), and merge into `main` once checks pass.
