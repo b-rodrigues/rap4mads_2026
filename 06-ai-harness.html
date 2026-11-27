@@ -478,7 +478,8 @@ window.Quarto = {
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">5.8</span> Exercises</a>
   <ul class="collapse">
   <li><a href="#exercise-1-spotting-semantic-traps" id="toc-exercise-1-spotting-semantic-traps" class="nav-link" data-scroll-target="#exercise-1-spotting-semantic-traps"><span class="header-section-number">5.8.1</span> Exercise 1: Spotting Semantic Traps</a></li>
-  <li><a href="#exercise-2-authoring-an-agents.md" id="toc-exercise-2-authoring-an-agents.md" class="nav-link" data-scroll-target="#exercise-2-authoring-an-agents.md"><span class="header-section-number">5.8.2</span> Exercise 2: Authoring an <code>AGENTS.md</code></a></li>
+  <li><a href="#exercise-2-studying-the-t-project-templates-agents.md" id="toc-exercise-2-studying-the-t-project-templates-agents.md" class="nav-link" data-scroll-target="#exercise-2-studying-the-t-project-templates-agents.md"><span class="header-section-number">5.8.2</span> Exercise 2: Studying the T Project Template’s <code>AGENTS.md</code></a></li>
+  <li><a href="#exercise-3-end-to-end-lab-combining-git-testing-oracles-and-agents.md" id="toc-exercise-3-end-to-end-lab-combining-git-testing-oracles-and-agents.md" class="nav-link" data-scroll-target="#exercise-3-end-to-end-lab-combining-git-testing-oracles-and-agents.md"><span class="header-section-number">5.8.3</span> Exercise 3: End-to-End Lab — Combining Git, Testing Oracles, and <code>AGENTS.md</code></a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/b-rodrigues/rap4mads_2026/edit/main/06-ai-harness.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></nav>
@@ -1004,11 +1005,51 @@ window.Quarto = {
 <li>Rewrite the function so that it is pure, preserves immutability, fails loudly on invalid inputs, and does not mutate the caller’s DataFrame.</li>
 </ol>
 </section>
-<section id="exercise-2-authoring-an-agents.md" class="level3" data-number="5.8.2">
-<h3 data-number="5.8.2" class="anchored" data-anchor-id="exercise-2-authoring-an-agents.md"><span class="header-section-number">5.8.2</span> Exercise 2: Authoring an <code>AGENTS.md</code></h3>
-<p>In your course repository, create an <code>AGENTS.md</code> file in the root directory.</p>
-<p>Include: 1. Clear instructions designating <code>data/</code> as read-only. 2. Negative constraints forbidding <code>inplace=True</code> and unhandled exceptions. 3. The exact CLI command the agent must run to verify changes (<code>t test --json</code>). 4. An instruction forbidding the agent from altering files in <code>tests/</code>.</p>
-<p>Test your setup by prompting an AI assistant to write a new pipeline node in <code>src/</code> and instructing it to obey <code>AGENTS.md</code>. Verify whether it respects the constraints!</p>
+<section id="exercise-2-studying-the-t-project-templates-agents.md" class="level3" data-number="5.8.2">
+<h3 data-number="5.8.2" class="anchored" data-anchor-id="exercise-2-studying-the-t-project-templates-agents.md"><span class="header-section-number">5.8.2</span> Exercise 2: Studying the T Project Template’s <code>AGENTS.md</code></h3>
+<p>When you scaffold a project with <code>t init</code>, T automatically generates an <code>AGENTS.md</code> file in the project root (you can also view the upstream template at <a href="https://github.com/b-rodrigues/tlang/blob/main/agents/agents-project.md"><code>agents-project.md</code></a>). Open the <code>AGENTS.md</code> from the T project you created in Chapter 3 (or initialize a fresh template project with <code>t init --project inspect_harness</code> and read it).</p>
+<p><strong>Questions:</strong></p>
+<ol type="1">
+<li><strong>Locate the Negative Constraints:</strong> Identify at least <strong>five</strong> explicit negative constraints across the template’s <code>AGENTS.md</code> (rules telling the agent what it must <em>not</em> do—spanning package management, node code inside <code>&lt;{ }&gt;</code>, the <code>data/</code> directory, <code>prefetch()</code>, coding style, and generated files). For each constraint, explain what classic AI failure mode or hallucination it prevents.</li>
+<li><strong>Environment &amp; Data Contracts:</strong> How does the template separate human/manifest configuration from generated artifacts? Which file is the “Source of Truth” for dependencies, which file is marked “Do not edit”, and how does the template enforce read-only raw inputs?</li>
+<li><strong>Context Injection &amp; Tooling Loops:</strong> Why does the template begin with a mandatory instruction to read <code>T-LANGUAGE-REFERENCE.md</code> before performing any task? Which commands in the “Common Commands for Agents” table give an autonomous agent machine-readable feedback when debugging or verifying a pipeline?</li>
+<li><strong>Spot the Gaps &amp; Extend the Harness:</strong> Compare the default <code>t init</code> template’s <code>AGENTS.md</code> against the annotated template in Part 2 of this chapter. Which guardrails from Parts 1–3 are missing or only implicit in the T template (for example: Python/R semantic traps inside external <code>.py</code>/<code>.R</code> helper files like <code>inplace=True</code>, silent <code>except Exception:</code> blocks, or float <code>==</code> comparisons; forbidding the agent from weakening assertions in <code>tests/</code>; or requiring <code>t test --json</code> with zero failures as an exit criterion)? Write a short <strong>Project-Specific Guardrails</strong> section to append to the template’s <code>AGENTS.md</code>.</li>
+</ol>
+</section>
+<section id="exercise-3-end-to-end-lab-combining-git-testing-oracles-and-agents.md" class="level3" data-number="5.8.3">
+<h3 data-number="5.8.3" class="anchored" data-anchor-id="exercise-3-end-to-end-lab-combining-git-testing-oracles-and-agents.md"><span class="header-section-number">5.8.3</span> Exercise 3: End-to-End Lab — Combining Git, Testing Oracles, and <code>AGENTS.md</code></h3>
+<p>In this capstone exercise (which you can do solo or in pairs), you will combine <strong>Git branch hygiene</strong>, <strong>independent test oracles</strong>, and a <strong>hardened <code>AGENTS.md</code> harness</strong> to run a closed-loop AI agent safely.</p>
+<ol type="1">
+<li><strong>Scaffold and baseline in Git:</strong>
+<ul>
+<li>Initialize a new T project (<code>t init --project harness_lab</code>), enter <code>nix develop</code>, initialize Git (<code>git init</code>), configure <code>git config pull.rebase true</code>, and make an initial commit on <code>main</code>.</li>
+<li>Create a small CSV dataset in <code>data/sales.csv</code> (for example, columns <code>order_id</code>, <code>region</code>, and <code>amount</code>, including at least one invalid negative amount and messy whitespace in <code>region</code>), then commit it to <code>main</code>.</li>
+<li>Append your <strong>Project-Specific Guardrails</strong> from Exercise 2 to <code>AGENTS.md</code>—explicitly forbidding changes to <code>data/</code> and <code>tests/</code>, prohibiting <code>inplace=True</code>, silent <code>except Exception:</code> blocks, and raw float <code>==</code>, and requiring <code>t test --json</code> to pass with zero failures. Commit <code>AGENTS.md</code> to <code>main</code>.</li>
+</ul></li>
+<li><strong>Commit the test oracles <em>first</em> (Test-Driven Harness):</strong>
+<ul>
+<li>Create a short-lived branch (<code>git checkout -b test/sales-oracles</code>).</li>
+<li>Compute expected cleaned outputs for <code>data/sales.csv</code> <strong>by hand</strong> (do not let the AI invent the expected numbers).</li>
+<li>Add:
+<ul>
+<li>Unit tests (<code>tests/test_metrics.py</code> with <code>pytest</code> or <code>tests/testthat/test-metrics.R</code> with <code>{testthat}</code>) checking your golden snapshot, edge cases (empty table, all invalid amounts, input immutability), and error handling on missing columns.</li>
+<li>A T structural and output test (<code>tests/test-sales-pipeline.t</code>) using <code>expect_pipeline</code>, <code>expect_nodes</code>, <code>expect_dependency</code>, <code>expect_nrow</code>, and <code>expect_no_na</code>.</li>
+</ul></li>
+<li>Verify that the tests currently <strong>fail</strong> (since the implementation does not exist yet), commit them, and merge <code>test/sales-oracles</code> back into <code>main</code>.</li>
+</ul></li>
+<li><strong>Run the closed-loop agent on a feature branch:</strong>
+<ul>
+<li>Create a feature branch (<code>git checkout -b feat/sales-pipeline</code>).</li>
+<li>Prompt an AI coding assistant: <em>“Read <code>AGENTS.md</code> and <code>T-LANGUAGE-REFERENCE.md</code>. Implement the pure helper function in <code>src/</code> and the pipeline in <code>src/pipeline.t</code> so that both the unit tests and <code>t test --json</code> pass. Do not modify <code>data/</code> or <code>tests/</code>.”</em></li>
+<li>Let the agent run <code>t test --json</code> (and <code>pytest</code> / <code>{testthat}</code>), inspect failures, and iterate until all checks pass.</li>
+</ul></li>
+<li><strong>Audit the diff and land via PR/Git:</strong>
+<ul>
+<li>Verify oracle integrity first: run <code>git diff main -- data/ tests/</code> and confirm the output is completely empty.</li>
+<li>Review the implementation line by line using <code>git add -p src/</code>, checking for the six semantic traps from Part 1, and discard any unwanted edits with <code>git checkout -- .</code>.</li>
+<li>Commit the reviewed code, push your branch to GitHub, open a Pull Request (have a partner review it if working in pairs), and merge into <code>main</code> once checks pass.</li>
+</ul></li>
+</ol>
 
 
 </section>

@@ -479,7 +479,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#hands-on-exercises" id="toc-hands-on-exercises" class="nav-link" data-scroll-target="#hands-on-exercises"><span class="header-section-number">4.5</span> Hands-On Exercises</a>
   <ul class="collapse">
-  <li><a href="#exercise-1-pairtrio-function-test-workflow-via-pull-requests" id="toc-exercise-1-pairtrio-function-test-workflow-via-pull-requests" class="nav-link" data-scroll-target="#exercise-1-pairtrio-function-test-workflow-via-pull-requests"><span class="header-section-number">4.5.1</span> Exercise 1: Pair/Trio Function &amp; Test Workflow via Pull Requests</a></li>
+  <li><a href="#exercise-1-pairtrio-pipeline-function-test-workflow-via-pull-requests" id="toc-exercise-1-pairtrio-pipeline-function-test-workflow-via-pull-requests" class="nav-link" data-scroll-target="#exercise-1-pairtrio-pipeline-function-test-workflow-via-pull-requests"><span class="header-section-number">4.5.1</span> Exercise 1: Pair/Trio Pipeline, Function &amp; Test Workflow via Pull Requests</a></li>
   <li><a href="#exercise-2-rotating-roles-interactive-staging-and-rebase-hygiene" id="toc-exercise-2-rotating-roles-interactive-staging-and-rebase-hygiene" class="nav-link" data-scroll-target="#exercise-2-rotating-roles-interactive-staging-and-rebase-hygiene"><span class="header-section-number">4.5.2</span> Exercise 2: Rotating Roles — Interactive Staging and Rebase Hygiene</a></li>
   </ul></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.6</span> Summary</a></li>
@@ -1101,151 +1101,148 @@ combined <span class="sc">=</span> <span class="fu">chain</span>(fixture, <span 
 </section>
 <section id="hands-on-exercises" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="hands-on-exercises"><span class="header-section-number">4.5</span> Hands-On Exercises</h2>
-<p>In these exercises, you will work in <strong>pairs or groups of three</strong> to practice collaborative unit testing, Git workflows, Pull Requests (PRs), and AI-assisted code review. You will <strong>not</strong> use T pipelines here; instead, you will work directly with standalone Python (<code>pytest</code>) or R (<code>{testthat}</code>) code in a shared GitHub repository.</p>
-<section id="exercise-1-pairtrio-function-test-workflow-via-pull-requests" class="level3" data-number="4.5.1">
-<h3 data-number="4.5.1" class="anchored" data-anchor-id="exercise-1-pairtrio-function-test-workflow-via-pull-requests"><span class="header-section-number">4.5.1</span> Exercise 1: Pair/Trio Function &amp; Test Workflow via Pull Requests</h3>
-<p><strong>Goal:</strong> Practice separating implementation from verification across team members—one person writes and pushes a pure function, while teammates independently establish a test oracle, generate unit tests with an LLM, and open Pull Requests to catch bugs and edge cases.</p>
+<p>In these exercises, you will work in <strong>pairs or groups of three</strong> starting from a T pipeline project to practice collaborative Git workflows, unit testing (<code>pytest</code> or <code>{testthat}</code>), T pipeline testing (<code>t test</code>), Pull Requests (PRs), and AI-assisted code review.</p>
+<section id="exercise-1-pairtrio-pipeline-function-test-workflow-via-pull-requests" class="level3" data-number="4.5.1">
+<h3 data-number="4.5.1" class="anchored" data-anchor-id="exercise-1-pairtrio-pipeline-function-test-workflow-via-pull-requests"><span class="header-section-number">4.5.1</span> Exercise 1: Pair/Trio Pipeline, Function &amp; Test Workflow via Pull Requests</h3>
+<p><strong>Goal:</strong> Start from a shared T project and split responsibilities across team members—one person sets up the repository and pipeline skeleton, another implements and pushes the decoupled pure function, and another independently builds a test oracle, writes unit and pipeline tests with LLM assistance, and opens a Pull Request.</p>
 <section id="team-roles" class="level4" data-number="4.5.1.1">
 <h4 data-number="4.5.1.1" class="anchored" data-anchor-id="team-roles"><span class="header-section-number">4.5.1.1</span> Team Roles</h4>
 <ul>
-<li><strong>Pairs (2 people):</strong>
-<ul>
-<li><strong>Developer A (Author):</strong> Sets up the repository and implements the function.</li>
-<li><strong>Developer B (Tester &amp; Reviewer):</strong> Independently builds the test oracle, writes the unit tests on a branch, and opens a PR.</li>
-</ul></li>
 <li><strong>Trios (3 people):</strong>
 <ul>
-<li><strong>Developer A (Author):</strong> Sets up the repository and implements the function.</li>
-<li><strong>Developer B (Unit Tester):</strong> Writes golden-dataset, bad-input, and edge-case unit tests on a branch and opens a PR.</li>
-<li><strong>Developer C (Invariant Tester &amp; Reviewer):</strong> Writes property-based / invariant tests on a separate branch, opens a second PR, and co-reviews Developer B’s PR.</li>
+<li><strong>Developer A (Repo &amp; Pipeline Setup):</strong> Scaffolds the T project, creates the dataset, pushes the GitHub repository with an initial <code>src/pipeline.t</code> skeleton, and coordinates reviews.</li>
+<li><strong>Developer B (Function Author):</strong> Implements the pure Python or R helper function (<code>src/cleaning.py</code> or <code>src/cleaning.R</code>) and wires it into <code>src/pipeline.t</code>, commits, and pushes (without writing tests).</li>
+<li><strong>Developer C (Tester &amp; PR Reviewer):</strong> Independently builds a golden test oracle, writes unit tests (<code>pytest</code> / <code>{testthat}</code>) and T pipeline tests (<code>tests/test-pipeline.t</code>) on a branch, and opens a PR.</li>
+</ul></li>
+<li><strong>Pairs (2 people):</strong>
+<ul>
+<li><strong>Developer A (Setup &amp; Author):</strong> Performs both the repo/pipeline setup and the pure function implementation, then commits and pushes to <code>main</code>.</li>
+<li><strong>Developer B (Tester &amp; Reviewer):</strong> Takes the <strong>Developer C</strong> role—pulls <code>main</code>, builds the oracle, writes the unit and pipeline tests on a branch, and opens a PR.</li>
 </ul></li>
 </ul>
 </section>
-<section id="step-1-repository-environment-setup" class="level4" data-number="4.5.1.2">
-<h4 data-number="4.5.1.2" class="anchored" data-anchor-id="step-1-repository-environment-setup"><span class="header-section-number">4.5.1.2</span> Step 1: Repository &amp; Environment Setup</h4>
+<section id="step-1-repository-t-pipeline-setup-developer-a" class="level4" data-number="4.5.1.2">
+<h4 data-number="4.5.1.2" class="anchored" data-anchor-id="step-1-repository-t-pipeline-setup-developer-a"><span class="header-section-number">4.5.1.2</span> Step 1: Repository &amp; T Pipeline Setup (Developer A)</h4>
 <ol type="1">
-<li><p><strong>Choose one language for your team:</strong> Python (<code>pytest</code>, <code>pandas</code>, <code>numpy</code>) or R (<code>{testthat}</code>, <code>{dplyr}</code>).</p></li>
-<li><p><strong>Initialize the Nix environment:</strong> Never run <code>pip install</code> or <code>install.packages()</code>. Open a reproducible shell with your language’s testing tools (or ask your LLM to draft a minimal <code>flake.nix</code> for your repository):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For Python teams:</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nix</span> shell nixpkgs#git nixpkgs#python313 nixpkgs#python313Packages.pytest nixpkgs#python313Packages.pandas nixpkgs#python313Packages.numpy</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># For R teams:</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nix</span> shell nixpkgs#git nixpkgs#R nixpkgs#rPackages.testthat nixpkgs#rPackages.dplyr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p><strong>Create the shared repository (Developer A):</strong></p>
+<li><p><strong>Choose one node language for your helper logic:</strong> Python (<code>pandas</code>, <code>numpy</code>, <code>pytest</code>) or R (<code>{dplyr}</code>, <code>{testthat}</code>).</p></li>
+<li><p><strong>Scaffold the T project:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nix</span> shell <span class="at">--accept-flake-config</span> github:b-rodrigues/tlang <span class="at">-c</span> t init <span class="at">--project</span> collab_pipeline</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> collab_pipeline</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Declare the required packages in <code>tproject.toml</code> (for Python: <code>pandas</code>, <code>pyarrow</code>, <code>numpy</code>, <code>pytest</code>; for R: <code>arrow</code>, <code>dplyr</code>, <code>testthat</code>), run <code>t update</code> inside <code>nix develop</code> if needed, and verify you never invoke <code>pip install</code> or <code>install.packages()</code>.</p></li>
+<li><p><strong>Create the toy dataset and pipeline skeleton:</strong></p>
 <ul>
-<li>Create a new repository on GitHub (e.g., <code>collab-data-utils</code>).</li>
-<li>Initialize the project skeleton locally:
-<ul>
-<li><strong>Python:</strong> <code>src/cleaning.py</code>, <code>tests/test_cleaning.py</code>, and <code>pytest.ini</code> (setting <code>testpaths = tests</code> and <code>pythonpath = .</code>).</li>
-<li><strong>R:</strong> <code>R/cleaning.R</code> and <code>tests/testthat/test-cleaning.R</code>.</li>
+<li>Create <code>data/survey.csv</code> with columns <code>respondent_id</code>, <code>group</code>, and <code>score</code> (include at least one missing <code>respondent_id</code>, inconsistent whitespace/casing in <code>group</code> such as <code>"  Alpha "</code>, and a sentinel negative score like <code>-999</code>).</li>
+<li>Create <code>src/pipeline.t</code> with an ingestion node <code>raw_survey = node(command = read_csv("data/survey.csv"), serializer = ^ipc)</code> and a placeholder comment or downstream node slot for the cleaning step.</li>
+<li>If using Python, add <code>pytest.ini</code> (<code>testpaths = tests</code> and <code>pythonpath = .</code>) so <code>pytest</code> can import from <code>src/</code>.</li>
 </ul></li>
-<li>Add a <code>.gitignore</code> (ignoring <code>__pycache__/</code>, <code>.pytest_cache/</code>, <code>.Rhistory</code>, <code>.RData</code>) and a short <code>README.md</code>, commit them to <code>main</code>, and push to GitHub.</li>
-<li>In the GitHub repository settings, add <strong>Developer B</strong> (and <strong>Developer C</strong>) as collaborators.</li>
-</ul></li>
-<li><p><strong>Clone and configure Git (Everyone):</strong></p>
+<li><p><strong>Initialize Git, push to GitHub, and invite teammates:</strong></p>
 <ul>
-<li><p>Collaborators clone the repository locally.</p></li>
-<li><p>Everyone configures rebase-on-pull to keep the commit history linear:</p>
+<li><p>Initialize the repo, commit the scaffold (<code>tproject.toml</code>, <code>flake.nix</code>, <code>data/survey.csv</code>, <code>src/pipeline.t</code>, <code>README.md</code>, <code>.gitignore</code>), and push to a new GitHub repository.</p></li>
+<li><p>Add your teammate(s) as collaborators on GitHub.</p></li>
+<li><p>Everyone clones the repo, enters <code>nix develop</code>, and configures linear pulls:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config pull.rebase true</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ul></li>
 </ol>
 </section>
-<section id="step-2-implement-the-function-commit-and-push-developer-a" class="level4" data-number="4.5.1.3">
-<h4 data-number="4.5.1.3" class="anchored" data-anchor-id="step-2-implement-the-function-commit-and-push-developer-a"><span class="header-section-number">4.5.1.3</span> Step 2: Implement the Function, Commit, and Push (Developer A)</h4>
-<p>Using your AI coding assistant, implement <strong>only</strong> the data-cleaning function (do <em>not</em> write any tests yet!).</p>
+<section id="step-2-implement-the-pure-function-wire-the-pipeline-developer-b-or-a-in-pairs" class="level4" data-number="4.5.1.3">
+<h4 data-number="4.5.1.3" class="anchored" data-anchor-id="step-2-implement-the-pure-function-wire-the-pipeline-developer-b-or-a-in-pairs"><span class="header-section-number">4.5.1.3</span> Step 2: Implement the Pure Function &amp; Wire the Pipeline (Developer B, or A in Pairs)</h4>
+<p>Pull the latest <code>main</code> (<code>git pull</code>). Using your AI coding assistant, implement <strong>only</strong> the decoupled cleaning function and wire it into <code>src/pipeline.t</code> (do <em>not</em> write any tests yet!).</p>
 <p><strong>Specification for <code>clean_survey_scores(df)</code>:</strong></p>
 <ul>
+<li>Saved in <code>src/cleaning.py</code> (Python) or <code>src/cleaning.R</code> (R) so it can be both imported by unit tests and loaded by T via <code>functions = [...]</code>.</li>
 <li>Takes a DataFrame (<code>pandas.DataFrame</code> in Python or <code>data.frame</code> in R) with columns <code>respondent_id</code>, <code>group</code>, and <code>score</code>.</li>
 <li>Must be a <strong>pure function</strong>: it must never mutate the caller’s <code>df</code> in place or rely on global variables.</li>
 <li>Drops rows where <code>respondent_id</code> is missing (<code>NA</code> / <code>NaN</code> / <code>None</code>).</li>
-<li>Normalizes <code>group</code> by stripping leading/trailing whitespace and converting to lowercase (e.g., <code>"  Group_A "</code> becomes <code>"group_a"</code>).</li>
+<li>Normalizes <code>group</code> by stripping leading/trailing whitespace and converting to lowercase (e.g., <code>"  Alpha "</code> becomes <code>"alpha"</code>).</li>
 <li>Treats sentinel negative values (<code>score &lt; 0</code>, such as <code>-999</code>) as missing (<code>NA</code> / <code>np.nan</code>).</li>
 <li>Adds a <code>score_z</code> column containing the Z-score of the valid <code>score</code> values: <span class="math inline">\((x - \bar{x}) / s\)</span>, where <span class="math inline">\(\bar{x}\)</span> and <span class="math inline">\(s\)</span> are the sample mean and sample standard deviation (<span class="math inline">\(n - 1\)</span> denominator, i.e., <code>ddof=1</code> in NumPy/pandas or <code>sd()</code> in R) computed over non-missing scores. If all valid scores are identical (<span class="math inline">\(s = 0\)</span>), set <code>score_z</code> to <code>0.0</code> for non-missing scores; if fewer than two valid scores exist and <span class="math inline">\(s\)</span> is undefined, handle missing values consistently and document the behavior.</li>
 <li>Fails loudly with an informative error if required columns are missing.</li>
 </ul>
 <p><strong>Your workflow:</strong></p>
 <ol type="1">
-<li><p>Prompt your LLM assistant to draft <code>clean_survey_scores</code> in <code>src/cleaning.py</code> (or <code>R/cleaning.R</code>).</p></li>
+<li><p>Prompt your LLM assistant to draft <code>clean_survey_scores</code> in <code>src/cleaning.py</code> (or <code>src/cleaning.R</code>) and connect a <code>cleaned_survey</code> node in <code>src/pipeline.t</code> using <code>pyn()</code> or <code>rn()</code> with <code>functions = ["src/cleaning.py"]</code> (or <code>["src/cleaning.R"]</code>), <code>deserializer = ^ipc</code>, and <code>serializer = ^ipc</code>.</p></li>
 <li><p>Review the generated code line by line: verify it avoids in-place mutation (<code>inplace=True</code>), silent <code>except Exception:</code> blocks, ambiguous DataFrame truthiness checks (<code>if df:</code>), and population-vs-sample standard deviation mismatches.</p></li>
-<li><p>Stage your changes, commit with a clear message, and push to <code>main</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/cleaning.py   <span class="co"># or R/cleaning.R</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"feat: add clean_survey_scores function"</span></span>
+<li><p>Run <code>t run src/pipeline.t</code> inside <code>nix develop</code> to verify the pipeline builds, then stage, commit, and push to <code>main</code> (or via a short-lived PR reviewed by Developer A):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add <span class="at">-p</span> src/</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"feat: add clean_survey_scores helper and pipeline node"</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
 </section>
-<section id="step-3-build-an-independent-oracle-open-a-test-pr-developers-b-c" class="level4" data-number="4.5.1.4">
-<h4 data-number="4.5.1.4" class="anchored" data-anchor-id="step-3-build-an-independent-oracle-open-a-test-pr-developers-b-c"><span class="header-section-number">4.5.1.4</span> Step 3: Build an Independent Oracle &amp; Open a Test PR (Developers B &amp; C)</h4>
-<p>Now it is <strong>Developer B</strong>’s (and <strong>Developer C</strong>’s) turn. <strong>Do not</strong> ask your LLM to read <code>clean_survey_scores</code> and invent expected outputs from it—that falls straight into the <strong>test oracle problem</strong>.</p>
+<section id="step-3-build-an-independent-oracle-open-a-test-pr-developer-c-or-b-in-pairs" class="level4" data-number="4.5.1.4">
+<h4 data-number="4.5.1.4" class="anchored" data-anchor-id="step-3-build-an-independent-oracle-open-a-test-pr-developer-c-or-b-in-pairs"><span class="header-section-number">4.5.1.4</span> Step 3: Build an Independent Oracle &amp; Open a Test PR (Developer C, or B in Pairs)</h4>
+<p>Now the Tester pulls <code>main</code> and creates a short-lived branch—<strong>without</strong> asking the LLM to invent expected outputs by reading <code>clean_survey_scores</code> (avoid the <strong>test oracle problem</strong>!).</p>
 <ol type="1">
-<li><p><strong>Sync with <code>main</code> and create a short-lived branch:</strong></p>
+<li><p><strong>Sync with <code>main</code> and create a test branch:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout <span class="at">-b</span> test/survey-scores</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout <span class="at">-b</span> test/survey-tests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p><strong>Compute a golden dataset by hand (before prompting the LLM):</strong> On paper or in a scratch note, construct a 4-row input table (for instance, scores <code>[10, 20, 30, -999]</code>, messy group names like <code>"  Alpha "</code>, and one row with a missing <code>respondent_id</code>) and calculate the exact expected cleaned table and <code>score_z</code> values yourself.</p></li>
-<li><p><strong>Prompt your LLM to draft unit tests using your oracle:</strong> Give the LLM the function file and your hand-computed golden dataset. Ask it to write tests covering:</p>
+<li><p><strong>Prompt your LLM to draft two layers of tests:</strong> Give the LLM your hand-computed golden dataset and the project structure, and ask it to draft:</p>
 <ul>
-<li><strong>The Happy Path:</strong> Comparing the function’s output on your golden dataset using tolerance-based float comparisons (<code>np.testing.assert_allclose</code> / <code>pytest.approx</code> in Python, or <code>expect_equal()</code> in R)—never raw <code>==</code> on floats.</li>
-<li><strong>Bad Inputs:</strong> Missing required columns or wrong input types raise an error (<code>pytest.raises</code> / <code>expect_error()</code>).</li>
-<li><strong>Edge Cases:</strong> All valid scores identical (<span class="math inline">\(s = 0\)</span>), all scores missing or sentinel negative, an empty DataFrame (0 rows), and verifying that the original input DataFrame is <strong>not mutated</strong> after calling the function.</li>
+<li><strong>Function unit tests</strong> in <code>tests/test_cleaning.py</code> (<code>pytest</code>) or <code>tests/testthat/test-cleaning.R</code> (<code>{testthat}</code>) covering:
+<ul>
+<li><em>Happy path:</em> Verified against your hand-computed golden dataset using tolerance-based float comparisons (<code>np.testing.assert_allclose</code> / <code>pytest.approx</code> in Python, or <code>expect_equal()</code> in R)—never raw <code>==</code> on floats.</li>
+<li><em>Bad inputs:</em> Missing required columns or wrong input types raise an error (<code>pytest.raises</code> / <code>expect_error()</code>).</li>
+<li><em>Edge cases:</em> All valid scores identical (<span class="math inline">\(s = 0\)</span>), all scores missing or sentinel negative, an empty DataFrame (0 rows), and verifying the original input DataFrame is <strong>not mutated</strong> in place.</li>
+<li><em>Invariants:</em> Output row count is always <span class="math inline">\(\le\)</span> input row count, and when at least two distinct valid scores exist, non-missing <code>score_z</code> values have sample mean <span class="math inline">\(\approx 0\)</span> and sample standard deviation <span class="math inline">\(\approx 1\)</span>.</li>
 </ul></li>
-<li><p><strong>Trio extension (Developer C):</strong> On a separate branch (<code>git checkout -b test/survey-invariants</code> from <code>main</code>), use an LLM to write <strong>property-based / invariant tests</strong> that do not depend on hardcoded rows:</p>
+<li><strong>Pipeline tests</strong> in <code>tests/test-pipeline.t</code> using Testcraft:
 <ul>
-<li><em>Conservation / row count:</em> Output rows are always <span class="math inline">\(\le\)</span> input rows.</li>
-<li><em>Statistical invariant:</em> For inputs with at least two distinct valid scores, the non-missing <code>score_z</code> values have sample mean <span class="math inline">\(\approx 0\)</span> and sample standard deviation <span class="math inline">\(\approx 1\)</span>.</li>
-<li><em>Idempotence:</em> Calling the function twice on already-valid data does not drop rows or alter <code>group</code> strings further.</li>
+<li>Structural expectations (<code>expect_pipeline</code>, <code>expect_nodes</code>, <code>expect_dependency(p, "raw_survey", "cleaned_survey")</code>, <code>expect_serializer</code>).</li>
+<li>Node output expectations (<code>expect_no_na</code> on <code>respondent_id</code>, expected row count after filtering missing IDs).</li>
 </ul></li>
-<li><p><strong>Review with <code>git add -p</code>, run tests, push, and open a PR:</strong></p>
+</ul></li>
+<li><p><strong>Review with <code>git add -p</code>, run both test layers, push, and open a PR:</strong></p>
 <ul>
-<li><p>Inspect the LLM-generated test file with <code>git diff</code> and stage only the hunks you verified:</p>
+<li><p>Inspect the LLM-generated tests with <code>git diff</code> and stage only verified hunks:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add <span class="at">-p</span> tests/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p>Run the test suite locally (<code>pytest</code> for Python, or <code>Rscript -e "testthat::test_dir('tests/testthat')"</code> for R).</p></li>
-<li><p>If your tests uncover a bug or unhandled edge case in Developer A’s implementation, <strong>keep the accurate failing test</strong>—never weaken the oracle to make a test pass!</p></li>
+<li><p>Run both the function tests (<code>pytest</code> or <code>Rscript -e "testthat::test_dir('tests/testthat')"</code>) and the T pipeline tests (<code>t test --json</code>).</p></li>
+<li><p>If your tests uncover a bug or unhandled edge case in the implementation, <strong>keep the accurate failing test</strong>—never weaken the oracle to make a test pass!</p></li>
 <li><p>Commit, push your branch, and open a <strong>Pull Request</strong> on GitHub targeting <code>main</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"test: add golden and edge-case tests for clean_survey_scores"</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin test/survey-scores</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"test: add golden unit tests and pipeline structure tests"</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin test/survey-tests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ul></li>
 </ol>
 </section>
-<section id="step-4-code-review-fixing-bugs-and-merging" class="level4" data-number="4.5.1.5">
-<h4 data-number="4.5.1.5" class="anchored" data-anchor-id="step-4-code-review-fixing-bugs-and-merging"><span class="header-section-number">4.5.1.5</span> Step 4: Code Review, Fixing Bugs, and Merging</h4>
+<section id="step-4-code-review-bug-fixes-and-merging" class="level4" data-number="4.5.1.5">
+<h4 data-number="4.5.1.5" class="anchored" data-anchor-id="step-4-code-review-bug-fixes-and-merging"><span class="header-section-number">4.5.1.5</span> Step 4: Code Review, Bug Fixes, and Merging</h4>
 <ol type="1">
-<li><strong>Review the PR on GitHub:</strong> Developer A (and Developer C, if in a trio) reviews Developer B’s PR. Verify every <code>expected_output</code> against the golden oracle and confirm the tests actually assert meaningful behavior.</li>
-<li><strong>Fix any discovered bugs:</strong> If Developer B’s tests failed because of a real bug in <code>clean_survey_scores</code> (for example, crashing on an empty DataFrame or using <code>ddof=0</code> instead of <code>ddof=1</code>), Developer A opens a small fix branch (<code>fix/survey-edge-cases</code>), fixes the function with LLM assistance, merges it into <code>main</code>, and Developer B rebases their PR branch onto <code>main</code> so all PR checks pass.</li>
-<li><strong>Merge the PR(s):</strong> Once tests pass and the reviewer approves, merge the PR into <code>main</code> (prefer <em>Squash and merge</em> or <em>Rebase and merge</em> to keep the history linear).</li>
-<li><strong>Sync locally:</strong> Everyone switches back to <code>main</code> and runs <code>git pull</code> to verify the full test suite passes on <code>main</code>.</li>
+<li><strong>Review the PR on GitHub:</strong> Developer A and Developer B review the PR, checking every <code>expected_output</code> against the golden oracle and verifying meaningful assertions.</li>
+<li><strong>Fix any discovered bugs:</strong> If the PR uncovered a real bug (e.g., crashing on an empty DataFrame or using <code>ddof=0</code> instead of <code>ddof=1</code>), the Function Author fixes it on a small fix branch (<code>fix/survey-edge-cases</code>), merges it to <code>main</code>, and the Tester rebases <code>test/survey-tests</code> onto <code>main</code> so all tests turn green.</li>
+<li><strong>Merge and sync:</strong> Once approved and passing, merge the PR into <code>main</code> (using <em>Squash and merge</em> or <em>Rebase and merge</em>), then everyone runs <code>git checkout main &amp;&amp; git pull</code> and verifies both <code>pytest</code>/<code>{testthat}</code> and <code>t test --json</code> pass locally.</li>
 </ol>
 <hr>
 </section>
 </section>
 <section id="exercise-2-rotating-roles-interactive-staging-and-rebase-hygiene" class="level3" data-number="4.5.2">
 <h3 data-number="4.5.2" class="anchored" data-anchor-id="exercise-2-rotating-roles-interactive-staging-and-rebase-hygiene"><span class="header-section-number">4.5.2</span> Exercise 2: Rotating Roles — Interactive Staging and Rebase Hygiene</h3>
-<p><strong>Goal:</strong> Rotate roles so every team member practices both authoring and testing/reviewing, while using <code>git add -p</code> to tame noisy AI refactors and <code>git rebase</code> to integrate concurrent changes cleanly.</p>
+<p><strong>Goal:</strong> Rotate roles on the same T project so every team member practices setup/authoring, testing, and reviewing—while using <code>git add -p</code> to tame noisy AI refactors and <code>git rebase</code> to integrate concurrent changes cleanly.</p>
 <ol type="1">
-<li><strong>Rotate roles:</strong> Whoever wrote tests in Exercise 1 becomes the <strong>Author</strong>; the previous Author becomes the <strong>Tester/Reviewer</strong>.</li>
+<li><strong>Rotate roles:</strong> The previous Tester becomes the <strong>Feature Author</strong>; the previous Author becomes the <strong>Tester/Reviewer</strong> (in trios, rotate all three roles).</li>
 <li><strong>Author a new feature alongside a noisy LLM refactor:</strong>
 <ul>
 <li>Create a short-lived branch (<code>git checkout -b feat/outlier-flag</code>).</li>
-<li>Prompt your LLM assistant to add a new pure function <code>flag_outliers(df, z_col = "score_z", threshold = 2.5)</code> (returning a new DataFrame with a boolean <code>is_outlier</code> column, keeping <code>NA</code>s as <code>NA</code>/<code>False</code> consistently and failing loudly if <code>z_col</code> is missing) <em>and</em> ask it to “clean up and modernize” <code>clean_survey_scores</code>.</li>
-<li>LLMs often bundle unrequested changes alongside requested features (renaming parameters, adding unused imports, or subtly altering semantics). Run <code>git diff</code>, then use interactive staging (<code>git add -p</code>) to:
+<li>Prompt your LLM assistant to add a new pure function <code>flag_outliers(df, z_col = "score_z", threshold = 2.5)</code> in <code>src/cleaning.py</code> (or <code>src/cleaning.R</code>) returning a new DataFrame with a boolean <code>is_outlier</code> column (failing loudly if <code>z_col</code> is missing), wire a downstream <code>flagged_survey</code> node in <code>src/pipeline.t</code>, <strong>and</strong> ask the LLM to “clean up and modernize” <code>clean_survey_scores</code>.</li>
+<li>LLMs often bundle unrequested changes alongside requested features (renaming columns, breaking pipeline node names, or adding unused imports). Run <code>git diff</code>, then use interactive staging (<code>git add -p</code>) to:
 <ul>
-<li>Accept (<code>y</code>) or split (<code>s</code>) only the verified <code>flag_outliers</code> hunks.</li>
+<li>Accept (<code>y</code>) or split (<code>s</code>) only the verified <code>flag_outliers</code> and <code>flagged_survey</code> hunks.</li>
 <li>Reject (<code>n</code>) unrequested refactors that alter existing behavior.</li>
-<li>Discard the rejected edits in your working tree with <code>git checkout -- .</code> and re-run <code>pytest</code> (or <code>{testthat}</code>) to confirm all existing tests still pass.</li>
+<li>Discard the rejected working-tree edits with <code>git checkout -- .</code> and re-run <code>pytest</code> (or <code>{testthat}</code>) and <code>t test --json</code> to confirm existing tests still pass.</li>
 </ul></li>
 <li>Commit, push your branch, and open a PR on GitHub.</li>
 </ul></li>
 <li><strong>Simulate concurrent Trunk-Based Development:</strong>
 <ul>
-<li><p>While the <code>feat/outlier-flag</code> PR is open, the <strong>Tester</strong> integrates a small change on <code>main</code> (via a quick PR or agreed commit)—for instance, documenting <code>clean_survey_scores</code> in <code>README.md</code> and adding one extra edge-case test to <code>tests/</code>.</p></li>
-<li><p>The <strong>Author</strong> brings <code>feat/outlier-flag</code> up to date by rebasing onto <code>main</code> instead of creating a merge commit:</p>
+<li><p>While the <code>feat/outlier-flag</code> PR is open, another teammate merges a small improvement to <code>main</code> (e.g., documenting the pipeline in <code>README.md</code> and adding an extra edge-case test in <code>tests/</code>).</p></li>
+<li><p>The <strong>Feature Author</strong> brings <code>feat/outlier-flag</code> up to date by rebasing onto <code>main</code> rather than creating a merge commit:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch origin</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> rebase origin/main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p>If a conflict occurs, resolve it carefully, stage the resolved file with <code>git add</code>, finish with <code>git rebase --continue</code>, re-run the full test suite, and push safely with <code>--force-with-lease</code>:</p>
+<li><p>If a conflict occurs, resolve it carefully, stage with <code>git add</code>, continue with <code>git rebase --continue</code>, re-run all tests (<code>pytest</code> / <code>{testthat}</code> and <code>t test --json</code>), and push safely with <code>--force-with-lease</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">--force-with-lease</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ul></li>
-<li><strong>Test the new feature and merge:</strong>
+<li><strong>Test the new node/function and merge:</strong>
 <ul>
-<li>The <strong>Tester</strong> checks out the PR branch (or opens a companion test PR), writes LLM-assisted unit tests for <code>flag_outliers</code>—covering values beyond <span class="math inline">\(\pm 2.5\)</span>, exact boundary values at <code>2.5</code>, missing <code>score_z</code> values, a missing <code>z_col</code> column, and input immutability—verifies them locally, and pushes.</li>
-<li>The team reviews the final diff, merges the PR into <code>main</code>, and runs <code>git pull</code> + the test suite one last time on <code>main</code>.</li>
+<li>The <strong>Tester</strong> checks out the PR branch (or opens a companion test PR), writes LLM-assisted unit tests for <code>flag_outliers</code> (values beyond <span class="math inline">\(\pm 2.5\)</span>, boundary values at <code>2.5</code>, missing <code>score_z</code> values, missing <code>z_col</code>, and input immutability) and updates <code>tests/test-pipeline.t</code> to assert the new <code>flagged_survey</code> dependency, verifies all tests pass, and pushes.</li>
+<li>The team reviews the final diff, merges the PR into <code>main</code>, and runs <code>git pull</code> + both test suites one last time on <code>main</code>.</li>
 </ul></li>
 </ol>
 </section>
