@@ -690,7 +690,7 @@ provide a function to quickly summarize a data frame.
         final R environment. Using `{rix}` is also an option.
 
 **To verify your work:**
+
 *   Drop into the Nix shell provided by your `default.nix`.
 *   Start an R session.
-*   Successfully run `library(datasummary)` and test your `summarize_df()`
-    function on a data frame like `iris`.
+*   Successfully run `library(datasummary)` and test your `summarize_df()` function on a data frame like `iris`.
