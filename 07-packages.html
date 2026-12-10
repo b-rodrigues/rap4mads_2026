@@ -516,7 +516,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Let’s build a package called <code>cleanR</code>, which will contain a function to standardize column names.</p>
 <section id="step-1-project-setup" class="level3" data-number="6.2.1">
 <h3 data-number="6.2.1" class="anchored" data-anchor-id="step-1-project-setup"><span class="header-section-number">6.2.1</span> Step 1: Project Setup</h3>
-<p>First, make sure you have the necessary tools installed: <code>install.packages(c("devtools", "usethis", "roxygen2"))</code>.</p>
+<p>First, make sure you have the necessary tools installed: <code>"devtools", "usethis", "roxygen2"</code>, add them to the <code>tproject.toml</code>.</p>
 <p>Now, let <code>{usethis}</code> create the package structure for you. From your R console, run:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>usethis<span class="sc">::</span><span class="fu">create_package</span>(<span class="st">"~/Documents/projects/cleanR"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This will create a new <code>cleanR</code> directory with all the necessary files and subdirectories. It will also open a new RStudio session for that project. The key components are:</p>
