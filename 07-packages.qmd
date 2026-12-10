@@ -76,7 +76,15 @@ standardize column names.
 ### Step 1: Project Setup
 
 First, make sure you have the necessary tools installed:
-`"devtools", "usethis", "roxygen2"`, add them to the `tproject.toml`.
+`"devtools", "usethis", "roxygen2"`. Because this is not an T project,
+we can simply create a temporary R shell with these packages included,
+and work from there:
+
+```bash
+nix-shell -p R rPackages.devtools rPackages.usethis rPackages.roxygen2 rPackages.testthat
+```
+
+A better solution is to simply ask your LLM to create a Nix flake with these packages.
 
 Now, let `{usethis}` create the package structure for you. From your R console,
 run:
