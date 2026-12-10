@@ -567,6 +567,7 @@ p = pipeline {
 ```
 
 This enforces the ultimate separation of concerns:
+
 - **Your packages**: Encapsulate domain logic, data cleaning, and statistical models—with their own unit tests and versioning.
 - **Nix**: Hermetically builds and provides your packages alongside language runtimes.
 - **T**: Declares the DAG, orchestrates execution, handles serialization, and caches intermediate artifacts.
@@ -607,6 +608,7 @@ numbers.
     returns (`Returns`).
 
 4.  **Dependencies:** In your `pyproject.toml` file:
+
     *   Define the project name as `statstools` and give it a version of `0.1.0`.
     *   Add `numpy` as a runtime dependency.
     *   Add `pytest` as an optional dependency for testing.
@@ -614,6 +616,7 @@ numbers.
         correctly so `pytest` can find your `src` directory.
 
 5.  **Unit Tests:** In `tests/test_calculations.py`, write at least two tests for your function using `pytest`:
+
     *   A "happy path" test with a simple list like `[1, 2, 3, 4, 5]`.
     *   A test with negative numbers and floats.
 
@@ -621,6 +624,7 @@ numbers.
 
 7.  **Nix Expression:** This is the most critical part. Create a `default.nix`
     file in the root of your project. This file should:
+
     *   Fetch your package's source code from your GitHub repository using
         `pkgs.fetchgit`. You will need to get the commit hash (`rev`) and the
         `sha256` hash (remember, you can get the correct `sha256` from the error
