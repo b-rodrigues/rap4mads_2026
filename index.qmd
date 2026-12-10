@@ -27,8 +27,8 @@ What’s new in 2026:
 - **2026-11-19 (14:00 - 18:00, MSA 4.050)**: Pipelines as Function Composition (pure functions, immutability, state elimination), Professional Workflows I: Testing and Test Oracles (unit testing with `{testthat}` & `pytest`, golden datasets, pipeline assertions with `testcraft`).
 - **2026-11-27 (13:00 - 17:15, MSA 3.190)**: Professional Workflows II: The AI Harness & Collaborative Git (code inspection literacy for LLM traps, authoring `AGENTS.md`, closed-loop agent execution with `t test --json`, interactive Git with `git add -p`).
 - **2026-12-10 (14:00 - 18:00, MSA 3.120)**: Packaging Code in R and Python for T pipelines, containerisation with Docker (spatial vs. temporal reproducibility, packaging Nix & T).
-- **2026-12-16 (12:45 - 15:45, MSA 3.100)**: Continuous Integration with GitHub Actions
-- **2026-12-11 or 18 (11 afternoon, or 18th 09:00 - 12:00, ONLINE, TBC)**:  Course Project Wrap-up.
+- **2026-12-11 (14:00 - 17:00, MNO 1.020 and online): Continuous Integration with GitHub Actions.
+- **2026-12-16 (12:45 - 15:45, MSA 3.100)**: Course Project Wrap-up.
 
 ## What Is a Reproducible Analytical Pipeline?
 
