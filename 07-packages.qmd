@@ -76,7 +76,7 @@ standardize column names.
 ### Step 1: Project Setup
 
 First, make sure you have the necessary tools installed:
-`install.packages(c("devtools", "usethis", "roxygen2"))`.
+`"devtools", "usethis", "roxygen2"`, add them to the `tproject.toml`.
 
 Now, let `{usethis}` create the package structure for you. From your R console,
 run:
