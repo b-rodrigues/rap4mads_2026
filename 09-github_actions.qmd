@@ -2,6 +2,8 @@
 
 ## Introduction
 
+Hello students we are the 11th of December, 2026.
+
 We are almost at the end of our journey. In the previous chapters, we built
 reproducible environments with Nix, organised our code into pure functions,
 made them robust with error handling and debugging, proved correctness with
